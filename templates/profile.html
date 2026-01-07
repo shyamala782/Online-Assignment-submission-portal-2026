@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Profile - Assignment Portal{% endblock %}
+{% block content %}
+<div class="dashboard-card">
+    <h2><i class="bi bi-person-circle text-primary"></i> Your Profile</h2>
+    <h4>Update Profile Information</h4>
+    <form method="POST">
+        <input type="hidden" name="update_profile" value="1">
+        <div class="mb-3">
+            <label for="name" class="form-label">Name</label>
+            <input type="text" class="form-control" id="name" name="name" value="{{ current_user.name }}" required>
+        </div>
+        <div class="mb-3">
+            <label for="email" class="form-label">Email</label>
+            <input type="email" class="form-control" id="email" name="email" value="{{ current_user.email }}" required>
+        </div>
+        {% if 'student' in current_user.get_id() %}
+        <div class="mb-3">
+            <label for="department" class="form-label">Department</label>
+            <input type="text" class="form-control" id="department" name="department" value="{{ current_user.department }}" required>
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-save"></i> Update Profile
+        </button>
+    </form>
+    <hr>
+    <h4>Change Password</h4>
+    <form method="POST">
+        <input type="hidden" name="change_password" value="1">
+        <div class="mb-3">
+            <label for="current_password" class="form-label">Current Password</label>
+            <input type="password" class="form-control" id="current_password" name="current_password" required>
+        </div>
+        <div class="mb-3">
+            <label for="new_password" class="form-label">New Password</label>
+            <input type="password" class="form-control" id="new_password" name="new_password" required>
+        </div>
+        <div class="mb-3">
+            <label for="confirm_password" class="form-label">Confirm New Password</label>
+            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+        </div>
+        <button type="submit" class="btn btn-warning">
+            <i class="bi bi-key"></i> Change Password
+        </button>
+    </form>
+    <hr>
+    <a href="{% if 'student' in current_user.get_id() %}{{ url_for('student_dashboard') }}{% else %}{{ url_for('faculty_dashboard') }}{% endif %}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+</div>
+{% endblock %}

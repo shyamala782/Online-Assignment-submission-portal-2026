@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Grade Submission - Assignment Portal{% endblock %}
+{% block content %}
+<div class="dashboard-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2><i class="bi bi-pencil-square text-primary"></i> Grade Submission</h2>
+            <p class="text-muted mb-0">Provide marks and feedback for student work</p>
+        </div>
+        <a href="{{ url_for('view_submissions', assignment_id=submission.assignment_id) }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Submissions
+        </a>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> Submission Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong><i class="bi bi-tag"></i> Assignment:</strong></p>
+                            <p class="text-primary fw-bold">{{ submission.assignment.title }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong><i class="bi bi-person"></i> Student:</strong></p>
+                            <p class="text-success fw-bold">{{ submission.student.name }}</p>
+                            <small class="text-muted">{{ submission.student.email }}</small>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong><i class="bi bi-calendar-check"></i> Submitted On:</strong></p>
+                            <p>{{ submission.submitted_on.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="mb-2"><strong><i class="bi bi-file-earmark"></i> File:</strong></p>
+                            <a href="{{ url_for('download_file', filename=submission.file_path) }}" class="btn btn-outline-primary btn-sm" target="_blank">
+                                <i class="bi bi-download"></i> Download {{ submission.file_path }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-award"></i> Grading</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label for="marks" class="form-label fw-bold">
+                                <i class="bi bi-trophy"></i> Marks (out of 100)
+                            </label>
+                            <input type="number" class="form-control form-control-lg" id="marks" name="marks" min="0" max="100" value="{{ submission.marks or '' }}" placeholder="Enter marks">
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Enter a number between 0 and 100
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="feedback" class="form-label fw-bold">
+                                <i class="bi bi-chat-dots"></i> Feedback
+                            </label>
+                            <textarea class="form-control form-control-lg" id="feedback" name="feedback" rows="5" placeholder="Provide constructive feedback for the student">{{ submission.feedback or '' }}</textarea>
+                            <div class="form-text">
+                                <i class="bi bi-lightbulb"></i> Your feedback helps students improve their work
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                <i class="bi bi-check-circle"></i> Save Grade & Feedback
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-lightbulb"></i> Grading Tips</h6>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Be fair and consistent</li>
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Provide specific feedback</li>
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Focus on improvement</li>
+                        <li class="mb-2"><i class="bi bi-check text-success"></i> Use the full marks range</li>
+                    </ul>
+                </div>
+            </div>
+            {% if submission.marks %}
+                <div class="card mt-3">
+                    <div class="card-header bg-success text-white">
+                        <h6 class="mb-0"><i class="bi bi-check-circle"></i> Current Grade</h6>
+                    </div>
+                    <div class="card-body text-center">
+                        <h3 class="text-success mb-0">{{ submission.marks }}/100</h3>
+                        <small class="text-muted">Last updated: {{ submission.submitted_on.strftime('%B %d, %Y') }}</small>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+<script>
+document.getElementById('marks').addEventListener('input', function() {
+    const marks = this.value;
+    if (marks < 0 || marks > 100) {
+        this.classList.add('is-invalid');
+    } else {
+        this.classList.remove('is-invalid');
+    }
+});
+</script>
+{% endblock %}

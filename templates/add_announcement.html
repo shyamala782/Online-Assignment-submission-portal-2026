@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Add Announcement - Assignment Portal{% endblock %}
+
+{% block content %}
+<div class="dashboard-card">
+    <h2><i class="bi bi-megaphone text-primary"></i> Add New Announcement</h2>
+    <form method="POST">
+        <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input type="text" class="form-control" id="title" name="title" required>
+        </div>
+        <div class="mb-3">
+            <label for="content" class="form-label">Content</label>
+            <textarea class="form-control" id="content" name="content" rows="5" required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Announcement
+        </button>
+        <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </form>
+</div>
+{% endblock %}

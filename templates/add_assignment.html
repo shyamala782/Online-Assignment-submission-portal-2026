@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Add Assignment - Assignment Portal{% endblock %}
+{% block content %}
+<div class="dashboard-card">
+    <div class="text-center mb-4">
+        <h2><i class="bi bi-plus-circle text-primary"></i> Create New Assignment</h2>
+        <p class="text-muted">Set up a new assignment for your students</p>
+    </div>
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body p-5">
+                    <form method="POST">
+                        <div class="mb-4">
+                            <label for="title" class="form-label fw-bold">
+                                <i class="bi bi-tag"></i> Assignment Title
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title" placeholder="Enter assignment title" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="description" class="form-label fw-bold">
+                                <i class="bi bi-file-text"></i> Description
+                            </label>
+                            <textarea class="form-control form-control-lg" id="description" name="description" rows="4" placeholder="Provide detailed instructions for the assignment"></textarea>
+                        </div>
+                        <div class="mb-4">
+                            <label for="due_date" class="form-label fw-bold">
+                                <i class="bi bi-calendar"></i> Due Date
+                            </label>
+                            <input type="date" class="form-control form-control-lg" id="due_date" name="due_date" required>
+                            <div class="form-text">
+                                <i class="bi bi-info-circle"></i> Students will not be able to submit after this date
+                            </div>
+                        </div>
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('faculty_dashboard') }}" class="btn btn-secondary btn-lg me-md-2">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check-circle"></i> Create Assignment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('due_date').setAttribute('min', today);
+});
+</script>
+{% endblock %}

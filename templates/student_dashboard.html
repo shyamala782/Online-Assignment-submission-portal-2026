@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard - Assignment Portal{% endblock %}
+{% block content %}
+<div class="dashboard-card">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person-circle text-primary"></i> Welcome, {{ current_user.name }}!</h2>
+        <span class="badge bg-primary fs-6">Student Dashboard</span>
+    </div>
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-file-earmark-text text-primary" style="font-size: 2rem;"></i>
+                    <h4 class="card-title">{{ assignments|length }}</h4>
+                    <p class="card-text">Total Assignments</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-check-circle text-success" style="font-size: 2rem;"></i>
+                    <h4 class="card-title">{{ submissions|length }}</h4>
+                    <p class="card-text">Submitted</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-clock text-warning" style="font-size: 2rem;"></i>
+                    <h4 class="card-title">{{ assignments|length - submissions|length }}</h4>
+                    <p class="card-text">Pending</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <i class="bi bi-star text-info" style="font-size: 2rem;"></i>
+                    <h4 class="card-title">{{ submissions|selectattr('marks')|list|length }}</h4>
+                    <p class="card-text">Graded</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3><i class="bi bi-list-task"></i> Your Assignments</h3>
+        <a href="{{ url_for('view_announcements') }}" class="btn btn-info">
+            <i class="bi bi-megaphone"></i> View All Announcements
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-tag"></i> Title</th>
+                    <th><i class="bi bi-file-text"></i> Description</th>
+                    <th><i class="bi bi-calendar"></i> Due Date</th>
+                    <th><i class="bi bi-info-circle"></i> Status</th>
+                    <th><i class="bi bi-gear"></i> Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                    {% set submitted = submissions | selectattr('assignment_id', 'equalto', assignment.id) | list %}
+                    <tr>
+                        <td class="fw-bold">{{ assignment.title }}</td>
+                        <td>{{ assignment.description or 'No description' }}</td>
+                        <td>{{ assignment.due_date.strftime('%B %d, %Y') }}</td>
+                        <td>
+                            {% if submitted %}
+                                <span class="status-badge status-submitted">✓ Submitted</span>
+                            {% else %}
+                                <span class="status-badge status-not-submitted">⏰ Not Submitted</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not submitted %}
+                                <a href="{{ url_for('upload_assignment', assignment_id=assignment.id) }}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-upload"></i> Upload
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Already submitted</span>
+                            {% endif %}
+                            <a href="{{ url_for('assignment_comments', assignment_id=assignment.id) }}" class="btn btn-info btn-sm ms-1">
+                                <i class="bi bi-chat-dots"></i> Comments
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if announcements %}
+    <h3 class="mb-3 mt-5"><i class="bi bi-megaphone"></i> Recent Announcements</h3>
+    <div class="row">
+        {% for announcement in announcements %}
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ announcement.title }}</h5>
+                    <p class="card-text">{{ announcement.content }}</p>
+                    <small class="text-muted">Posted on {{ announcement.created_on.strftime('%B %d, %Y') }}</small>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <h3 class="mb-3 mt-5"><i class="bi bi-file-earmark-check"></i> Your Submissions</h3>
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th><i class="bi bi-tag"></i> Assignment</th>
+                    <th><i class="bi bi-calendar-check"></i> Submitted On</th>
+                    <th><i class="bi bi-trophy"></i> Marks</th>
+                    <th><i class="bi bi-chat-dots"></i> Feedback</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for submission in submissions %}
+                    <tr>
+                        <td class="fw-bold">{{ submission.assignment.title }}</td>
+                        <td>{{ submission.submitted_on.strftime('%B %d, %Y %I:%M %p') }}</td>
+                        <td>
+                            {% if submission.marks %}
+                                <span class="badge bg-success fs-6">{{ submission.marks }}/100</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Not Graded</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ submission.feedback or 'No feedback yet' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
